@@ -758,6 +758,13 @@ const _l=login;login=function(u){_l(u);$('adminSup').style.display=u.admin?'':'n
 const _s=show;show=function(n){_s(n);if(n==='cabinet')render()};
 load();renderUser();
 })();
+    })();
+</script>
+<script>
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('keydown', e => {
+  if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) || (e.ctrlKey && e.key === 'U')) e.preventDefault();
+});
 </script>
 </body>
 </html>
