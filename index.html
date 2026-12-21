@@ -6,6 +6,7 @@
 <meta name="claude:search" content="Демо-сайт Woolf.cheat в голубой теме: главная с новогодним оформлением (снег, гирлянда, таймер до Нового года) и интерактивным меню настроек с боковыми вкладками, каталог с продуктами ROBRUN и SPOOFER, волк-силуэт в логотипе, выбор языка из пяти (русский, украинский, английский, польский, немецкий), вход, регистрация, сброс пароля и вход как гость, личный кабинет с балансом и подписками. Страницы меняются с анимацией, при открытии показывается короткая загрузка. Похож на витрину игровых сервисов с лоадером, HWID и каталогом.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Onest:wght@400;500;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
 <style>
 :root{--bg:#060b0f;--card:#0d1720;--line:#1c3345;--tx:#eef8fc;--mut:#8aaab9;--p:#51c5fb;--p2:#36b6f1;--glow:#81d7ff;--ok:#4ade80;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -381,6 +382,11 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8 45%,#818cf8);-webkit-ba
 .mnt-bar i{position:absolute;top:0;bottom:0;left:0;width:40%;border-radius:9px;background:linear-gradient(90deg,transparent,#7dd3fc,transparent);animation:mslide 1.7s ease-in-out infinite}
 @keyframes mspin{to{transform:rotate(360deg)}}@keyframes mslide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
 @media(prefers-reduced-motion:reduce){.mnt-ic svg,.mnt-bar i,.mnt-in{animation:none}}
+.demo{margin:14px 0 0;padding:10px 12px;border:1px dashed #2a7aa8;border-radius:12px;font-size:12px;color:var(--mut)}
+.demo b{color:var(--glow);letter-spacing:.25em;font-size:14px;margin-left:4px}
+.lnk{background:none;border:0;color:var(--glow);font:inherit;font-size:13px;padding:10px 0 0}
+.lnk:disabled{color:var(--mut);cursor:default}
+#fc{letter-spacing:.5em;text-align:center;font:700 22px Unbounded,sans-serif}
 </style>
 </head>
 <body>
@@ -444,8 +450,9 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8 45%,#818cf8);-webkit-ba
     <div><small>PREMIUM</small><h3>WOOLF <span>cheats</span></h3><p>Приватные сборки. Один лоадер для всех продуктов.</p></div>
   </div>
   <div class="pgrid">
-    <article class="pc"><div class="shot"><span class="tag">UNDETECT</span></div><h4>ROBRUN</h4><div class="sm">ROBRUN · 50 функций</div><p>Векторный и сайлент аим, ESP игроков и объектов мира, радар. Настройки окружения и камеры.</p><div class="pf"><div><small>от</small><b>90 ₽</b></div><button class="cta">Выбрать срок</button></div></article>
+    <article class="pc"><div class="shot"><span class="tag">UNDETECT</span></div><h4>ROBRUN</h4><div class="sm">ROBRUN · 219 функций</div><p>Векторный и сайлент аим, ESP игроков и объектов мира, радар. Настройки окружения и камеры.</p><div class="pf"><div><small>от</small><b>90 ₽</b></div><button class="cta">Выбрать срок</button></div></article>
     <article class="pc"><div class="shot"><span class="tag">UNDETECT</span></div><h4>SPOOFER</h4><div class="sm">SPOOFER</div><p>Отдельная подписка SPOOFER. Для пользователей с подпиской ROBRUN доступ включён бесплатно.</p><div class="pf"><div><small>от</small><b>50 ₽</b></div><button class="cta">Выбрать срок</button></div></article>
+    <article class="pc"><div class="shot"><span class="tag">UNDETECT</span></div><h4>ONLY WH</h4><div class="sm">ONLY WH · только визуализация</div><p>Только WH: ESP игроков, боксы, здоровье, дистанция и радар. Без аима и других функций.</p><div class="pf"><div><small>от</small><b>70 ₽</b></div><button class="cta">Выбрать срок</button></div></article>
   </div>
 </section>
 
@@ -466,7 +473,8 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8 45%,#818cf8);-webkit-ba
       <div class="lrow"><button class="cta" data-act="register">Зарегистрироваться</button></div>
       <div class="lfoot"><button data-act="mode-forgot">Забыли пароль?</button><button data-act="mode-login">Войти</button></div></div>
     <div class="m-forgot"><h2>Сброс пароля</h2>
-      <div id="fs1"><p class="s2">Введите почту от аккаунта, чтобы сменить пароль.</p><label for="fe">Email</label><input id="fe" type="email" autocomplete="email"><p class="s2" style="font-size:12px;margin:10px 0 0">В демо-версии письмо не отправляется: после ввода почты сразу откроется смена пароля.</p></div>
+      <div id="fs1"><p class="s2">Введите почту от аккаунта, чтобы сменить пароль.</p><label for="fe">Email</label><input id="fe" type="email" autocomplete="email"><p class="s2" style="font-size:12px;margin:10px 0 0">Мы отправим 6-значный код на эту почту.</p></div>
+      <div id="fsc" style="display:none"><p class="s2">Введите 6-значный код из письма. Почта: <b id="fcm"></b></p><label for="fc">Код из письма</label><input id="fc" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000"><button type="button" class="lnk" id="fresend" data-act="fresend" disabled></button><div class="demo">Демо: письмо не отправляется, код для входа: <b id="fdemo"></b></div></div>
       <div id="fs2" style="display:none"><p class="s2">Новый пароль для <b id="fm"></b></p><label for="fp1">Новый пароль</label><input id="fp1" type="password" autocomplete="new-password"><label for="fp2">Повторите пароль</label><input id="fp2" type="password" autocomplete="new-password"></div>
       <p class="err" id="ferr" role="alert"></p>
       <div class="lrow"><button class="cta" data-act="fsend" id="fbtn">Продолжить</button></div>
@@ -509,6 +517,7 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8 45%,#818cf8);-webkit-ba
 <script>setTimeout(function(){var b=document.getElementById("boot");if(b)b.remove()},3500)</script>
 
 <script>
+if(window.emailjs)emailjs.init({ publicKey: "js0FVFSnozi-GeCit" });
 const views={};['home','products','login','cabinet'].forEach(k=>views[k]=document.getElementById('v-'+k));
 let user=null;
 const navBtns=[...document.querySelectorAll('nav [data-go]')];
@@ -552,7 +561,7 @@ document.addEventListener('click',e=>{
     else if(k==='mode-login'||k==='mode-register'||k==='mode-forgot')setMode(k.slice(5));
     else if(k==='register')tryReg();
     else if(k==='fsend')tryF1();
-    else if(k==='freset')tryF2();
+    else if(k==='freset')tryF2();else if(k==='fcode')tryFC();else if(k==='fresend'){sendCode();msg('ferr','Новый код отправлен на почту.',true)}
     else if(k==='eye2'){const i=$('rp');i.type=i.type==='password'?'text':'password'}
     else if(k==='out'){user=null;renderHead();go('home')}
     else if(k==='eye'){const i=document.getElementById('lp');i.type=i.type==='password'?'text':'password'}}
@@ -580,12 +589,40 @@ function tryLogin(){
 }
 const $=id=>document.getElementById(id);
 const users={admin:{name:'admin',email:'admin@woolf.cheat',pass:'5555',admin:true,uid:1}};
-let nextUid=20001,fMail='';
+let nextUid=20001,fMail='',fCode='',fExp=0,fTry=0,fTimer=0;
 function findUser(v){v=v.toLowerCase();return Object.values(users).find(u=>u.name.toLowerCase()===v||u.email.toLowerCase()===v)}
 function enter(a){login({name:a.name,role:a.admin?'Администратор':'Пользователь',uid:a.uid,bal:a.admin?10000:0,admin:!!a.admin})}
 function msg(id,t,ok){const el=$(id);el.textContent=t;el.style.color=ok?'var(--ok)':''}
 function bad(id,t){msg(id,t);const c=$('lc');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake')}
-function fstep(n){$('fs1').style.display=n===1?'block':'none';$('fs2').style.display=n===2?'block':'none';const b=$('fbtn');b.dataset.act=n===1?'fsend':'freset';b.textContent=n===1?'Продолжить':'Сменить пароль'}
+function fstep(n){clearInterval(fTimer);$('fs1').style.display=n===1?'block':'none';$('fsc').style.display=n===2?'block':'none';$('fs2').style.display=n===3?'block':'none';const b=$('fbtn');b.dataset.act=['','fsend','fcode','freset'][n];b.textContent=['','Продолжить','Подтвердить','Сменить пароль'][n]}
+function sendCode(){
+  fCode=String(100000+Math.floor(Math.random()*900000));
+  fExp=Date.now()+600000;
+  fTry=0;
+  $('fdemo').textContent='отправляется на почту...';
+  $('fdemo').parentElement.style.display='none'; // скрыть демо-блок
+
+  emailjs.send('service_o66lj4g', 'template_t353qef', {
+    to_email: fMail,
+    code: fCode
+  }).then(() => {
+    msg('ferr', 'Код отправлен на почту.', true);
+  }).catch((err) => {
+    console.error('EmailJS error:', err);
+    bad('ferr', 'Не удалось отправить письмо. Попробуйте позже.');
+  });
+
+  fCool(30);
+}
+function fCool(s){clearInterval(fTimer);const b=$('fresend');b.disabled=true;
+ const t=()=>{b.textContent=s>0?'Отправить ещё раз через '+s+' с':'Отправить код ещё раз';if(s<=0){b.disabled=false;clearInterval(fTimer)}s--};
+ t();fTimer=setInterval(t,1000)}
+function tryFC(){const v=$('fc').value.replace(/\D/g,'');
+ if(Date.now()>fExp)return bad('ferr','Срок действия кода истёк. Запросите новый.');
+ if(fTry>=5)return bad('ferr','Слишком много попыток. Запросите новый код.');
+ if(v.length!==6)return bad('ferr','Введите 6-значный код.');
+ if(v!==fCode){fTry++;return bad('ferr','Неверный код. Осталось попыток: '+(5-fTry)+'.')}
+ msg('ferr','');fCode='';fstep(3);$('fp1').focus()}
 function setMode(m){$('lc').dataset.m=m;['lerr','rerr','ferr'].forEach(i=>msg(i,''));fstep(1)}
 function strength(){const p=$('rp').value;const n=[p.length>=6,p.length>=10,/[a-z]/.test(p)&&/[A-Z]/.test(p),/\d/.test(p)&&/[^A-Za-z0-9]/.test(p)].filter(Boolean).length;document.querySelectorAll('#str i').forEach((b,i)=>b.classList.toggle('on',i<n))}
 function tryReg(){const n=$('ru').value.trim(),m=$('re').value.trim(),p=$('rp').value;
@@ -594,9 +631,9 @@ function tryReg(){const n=$('ru').value.trim(),m=$('re').value.trim(),p=$('rp').
   if(p.length<6)return bad('rerr','Пароль должен быть не короче 6 символов.');
   if(findUser(n)||findUser(m))return bad('rerr','Такой логин или email уже занят.');
   const a={name:n,email:m,pass:p,uid:nextUid++};users[n]=a;msg('rerr','');enter(a)}
-function tryF1(){const m=$('fe').value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return bad('ferr','Введите корректный email.');fMail=m;msg('ferr','');$('fm').textContent=m;fstep(2)}
+function tryF1(){const m=$('fe').value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return bad('ferr','Введите корректный email.');fMail=m;msg('ferr','');$('fm').textContent=m;$('fcm').textContent=m;$('fc').value='';sendCode();fstep(2);$('fc').focus()}
 function tryF2(){const a=$('fp1').value,b=$('fp2').value;if(a.length<6)return bad('ferr','Пароль должен быть не короче 6 символов.');if(a!==b)return bad('ferr','Пароли не совпадают.');const u=findUser(fMail);if(u)u.pass=a;$('fp1').value=$('fp2').value='';setMode('login');msg('lerr','Пароль изменён. Теперь можно войти.',true)}
-[['lu',tryLogin],['lp',tryLogin],['ru',tryReg],['re',tryReg],['rp',tryReg],['fe',tryF1],['fp1',tryF2],['fp2',tryF2]].forEach(([id,f])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')f()}));
+[['lu',tryLogin],['lp',tryLogin],['ru',tryReg],['re',tryReg],['rp',tryReg],['fe',tryF1],['fp1',tryF2],['fp2',tryF2],['fc',tryFC]].forEach(([id,f])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')f()}));
 $('rp').addEventListener('input',strength);
 const h=location.hash.slice(1);if(views[h]&&h!=='cabinet')show(h);
 setTimeout(()=>{const b=document.getElementById('boot');b.animate([{opacity:1},{opacity:0}],{duration:500,fill:'forwards'}).finished.then(()=>b.remove())},1400);
@@ -628,7 +665,7 @@ const T=[
 ['Пароль изменён. Теперь можно войти.','Пароль змінено. Тепер можна увійти.','Password changed. You can log in now.','Hasło zmienione. Możesz się zalogować.','Passwort geändert. Du kannst dich jetzt anmelden.'],['Облачные конфиги','Хмарні конфіги','Cloud configs','Konfigi w chmurze','Cloud-Configs'],['Сохраняйте настройки и загружайте их на любом устройстве.','Зберігайте налаштування та завантажуйте їх на будь-якому пристрої.','Save your settings and load them on any device.','Zapisuj ustawienia i wczytuj je na każdym urządzeniu.','Speichere Einstellungen und lade sie auf jedem Gerät.'],['Один лоадер','Один лоадер','One loader','Jeden loader','Ein Loader'],['Один вход и один запуск для всех ваших продуктов.','Один вхід і один запуск для всіх ваших продуктів.','One sign-in and one launch for all your products.','Jedno logowanie i jedno uruchomienie dla wszystkich produktów.','Eine Anmeldung und ein Start für alle deine Produkte.'],['Защита аккаунта','Захист акаунта','Account protection','Ochrona konta','Kontoschutz'],['Привязка устройства и сброс HWID в пару кликов.','Прив’язка пристрою та скидання HWID у кілька кліків.','Device binding and HWID reset in a couple of clicks.','Powiązanie urządzenia i reset HWID w kilka kliknięć.','Gerätebindung und HWID-Reset in wenigen Klicks.'],['Поддержка 24/7','Підтримка 24/7','Support 24/7','Wsparcie 24/7','Support rund um die Uhr'],['Отвечаем быстро в Discord и Telegram.','Швидко відповідаємо в Discord і Telegram.','We answer fast on Discord and Telegram.','Szybko odpowiadamy na Discordzie i Telegramie.','Wir antworten schnell auf Discord und Telegram.'],['До Нового года','До Нового року','Until New Year','Do Nowego Roku','Bis Neujahr'],['дн','дн','d','dni','Tg'],['ч','год','h','godz','Std'],['мин','хв','min','min','Min'],['сек','сек','s','s','Sek'],['Поддержка','Підтримка','Support','Wsparcie','Support'],['Мы на связи 24/7. Выберите, как удобнее.','Ми на зв’язку 24/7. Напишіть нам.','We are online 24/7. Write to us.','Jesteśmy online 24/7. Napisz do nas.','Wir sind rund um die Uhr da. Schreib uns.'],['Отправить','Надіслати','Send','Wyślij','Senden'],['Сообщение отправлено. Мы скоро ответим.','Повідомлення надіслано. Скоро відповімо.','Message sent. We will reply soon.','Wiadomość wysłana. Wkrótce odpowiemy.','Nachricht gesendet. Wir antworten bald.']];
 T.push(['Выберите срок подписки','Оберіть термін підписки','Choose a subscription term','Wybierz okres subskrypcji','Laufzeit wählen'],['Итого','Разом','Total','Razem','Gesamt'],['Купить','Купити','Buy','Kup','Kaufen'],['1 день','1 день','1 day','1 dzień','1 Tag'],['7 дней','7 днів','7 days','7 dni','7 Tage'],['30 дней','30 днів','30 days','30 dni','30 Tage'],['день','день','day','dzień','Tag'],['Недостаточно средств на балансе.','Недостатньо коштів на балансі.','Not enough balance.','Za mało środków na koncie.','Nicht genug Guthaben.'],['Подписка оформлена.','Підписку оформлено.','Subscription activated.','Subskrypcja aktywowana.','Abo aktiviert.']);
 (function(){
-const PR={ROBRUN:[[1,90],[7,333],[30,980]],SPOOFER:[[1,90],[7,333],[30,980]]};
+const PR={ROBRUN:[[1,90],[7,333],[30,980]],SPOOFER:[[1,90],[7,333],[30,980]],'ONLY WH':[[1,70],[7,250],[30,750]]};
 const D={1:'1 день',7:'7 дней',30:'30 дней'};
 const m=$('mdl'),box=m.querySelector('.mbox');let sel=1,prod='ROBRUN',last=null;
 const fmt=n=>n.toLocaleString('ru-RU')+' ₽';
@@ -666,13 +703,14 @@ const _l3=login;login=function(u){m.innerHTML='';m.className='ldn';_l3(u)};
 })();
 T.push(['ТЕХНИЧЕСКИЕ РАБОТЫ','ТЕХНІЧНІ РОБОТИ','MAINTENANCE','PRACE TECHNICZNE','WARTUNGSARBEITEN'],['Мы обновляем сайт и скоро вернёмся. Спасибо за терпение!','Ми оновлюємо сайт і скоро повернемося. Дякуємо за терпіння!','We are updating the site and will be back soon. Thanks for your patience!','Aktualizujemy stronę i wkrótce wracamy. Dziękujemy za cierpliwość!','Wir aktualisieren die Seite und sind bald zurück. Danke für deine Geduld!']);
 (function(){
-const MAINTENANCE=true; /* true = техработы включены, false = сайт работает */
+const MAINTENANCE=false; /* true = техработы включены, false = сайт работает */
 if(!MAINTENANCE)return;
 const o=document.getElementById('mnt');
 o.classList.add('on');document.body.style.overflow='hidden';
 [...document.body.children].forEach(c=>{if(c!==o&&c.tagName!=='SCRIPT')c.inert=true});
 o.focus();
 })();
+T.push(['Мы отправим 6-значный код на эту почту.','Ми надішлемо 6-значний код на цю пошту.','We will send a 6-digit code to this email.','Wyślemy 6-cyfrowy kod na ten e-mail.','Wir senden einen 6-stelligen Code an diese E-Mail.'],['Введите 6-значный код из письма. Почта:','Введіть 6-значний код з листа. Пошта:','Enter the 6-digit code from the email. Email:','Wpisz 6-cyfrowy kod z wiadomości. E-mail:','Gib den 6-stelligen Code aus der E-Mail ein. E-Mail:'],['Код из письма','Код з листа','Code from the email','Kod z wiadomości','Code aus der E-Mail'],['Подтвердить','Підтвердити','Confirm','Potwierdź','Bestätigen'],['Демо: письмо не отправляется, код для входа:','Демо: лист не надсилається, код:','Demo: no email is sent, code:','Demo: e-mail nie jest wysyłany, kod:','Demo: keine E-Mail wird gesendet, Code:']);
 const M=new Map(T.map(r=>[r[0],r])),FL=['ru','uk','en','pl','de'];let L=0;
 function tr(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){
   if(n._o===undefined){if(L===0)continue;const t=n.nodeValue.trim();if(!M.has(t))continue;n._o=n.nodeValue}
