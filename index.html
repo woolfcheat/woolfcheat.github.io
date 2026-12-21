@@ -386,6 +386,22 @@ h1 span{background:linear-gradient(90deg,#7dd3fc,#38bdf8 45%,#818cf8);-webkit-ba
 .demo b{color:var(--glow);letter-spacing:.25em;font-size:14px;margin-left:4px}
 .lnk{background:none;border:0;color:var(--glow);font:inherit;font-size:13px;padding:10px 0 0}
 .lnk:disabled{color:var(--mut);cursor:default}
+.mcomp.lock{opacity:.55}.mcomp input:disabled,.snd:disabled{cursor:not-allowed}.mempty .cta{padding:10px 22px}
+/* compact header */
+header{gap:12px;padding:7px 12px;margin-top:8px;top:8px;border-radius:14px;background:rgba(8,18,31,.55);border-color:rgba(21,48,74,.7);flex-wrap:nowrap}
+header .logo{font-size:17px}header .lg{width:26px;height:26px;filter:drop-shadow(0 0 5px rgba(56,189,248,.5))}
+header .logo::before{width:17px;height:14px;left:4px;top:-6px}
+nav{gap:2px;flex-wrap:nowrap;min-width:0}
+nav button{padding:6px 11px;font-size:14px;white-space:nowrap;border-radius:9px}
+nav button.on{background:rgba(56,189,248,.1);box-shadow:none}
+.hbtn{gap:6px;flex:none}
+.hbtn .cta,.hbtn .ghost,.bal{padding:7px 14px;font-size:14px;border-radius:10px;white-space:nowrap}
+.hbtn .cta{box-shadow:none}.hbtn .cta::after{display:none}.hbtn .cta:hover{transform:none}
+.hbtn .ghost{background:transparent}
+.lbtn,.lang .snowbtn{padding:6px 9px;border-radius:10px;background:transparent;min-width:34px}
+.lang{gap:6px}.lbtn{gap:6px}
+.garland{opacity:.5}
+@media(max-width:980px){header{flex-wrap:wrap;gap:6px 10px}nav{order:3;flex:1 0 100%;overflow-x:auto;scrollbar-width:none}nav::-webkit-scrollbar{display:none}.hbtn{margin-left:auto}}
 #fc{letter-spacing:.5em;text-align:center;font:700 22px Unbounded,sans-serif}
 </style>
 </head>
@@ -561,7 +577,7 @@ document.addEventListener('click',e=>{
     else if(k==='mode-login'||k==='mode-register'||k==='mode-forgot')setMode(k.slice(5));
     else if(k==='register')tryReg();
     else if(k==='fsend')tryF1();
-    else if(k==='freset')tryF2();else if(k==='fcode')tryFC();else if(k==='fresend'){sendCode();msg('ferr','Новый код отправлен на почту.',true)}
+    else if(k==='freset')tryF2();else if(k==='fcode')tryFC();else if(k==='fresend'){$('fc').value='';sendCode()}
     else if(k==='eye2'){const i=$('rp');i.type=i.type==='password'?'text':'password'}
     else if(k==='out'){user=null;renderHead();go('home')}
     else if(k==='eye'){const i=document.getElementById('lp');i.type=i.type==='password'?'text':'password'}}
@@ -615,7 +631,7 @@ function sendCode(){
   fCool(30);
 }
 function fCool(s){clearInterval(fTimer);const b=$('fresend');b.disabled=true;
- const t=()=>{b.textContent=s>0?'Отправить ещё раз через '+s+' с':'Отправить код ещё раз';if(s<=0){b.disabled=false;clearInterval(fTimer)}s--};
+ const t=()=>{b.textContent=s>0?'Отправить ещё раз через '+s+' с':'Отправить код';if(s<=0){b.disabled=false;clearInterval(fTimer)}s--};
  t();fTimer=setInterval(t,1000)}
 function tryFC(){const v=$('fc').value.replace(/\D/g,'');
  if(Date.now()>fExp)return bad('ferr','Срок действия кода истёк. Запросите новый.');
@@ -631,7 +647,7 @@ function tryReg(){const n=$('ru').value.trim(),m=$('re').value.trim(),p=$('rp').
   if(p.length<6)return bad('rerr','Пароль должен быть не короче 6 символов.');
   if(findUser(n)||findUser(m))return bad('rerr','Такой логин или email уже занят.');
   const a={name:n,email:m,pass:p,uid:nextUid++};users[n]=a;msg('rerr','');enter(a)}
-function tryF1(){const m=$('fe').value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return bad('ferr','Введите корректный email.');fMail=m;msg('ferr','');$('fm').textContent=m;$('fcm').textContent=m;$('fc').value='';sendCode();fstep(2);$('fc').focus()}
+function tryF1(){const m=$('fe').value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return bad('ferr','Введите корректный email.');fMail=m;msg('ferr','');$('fm').textContent=m;$('fcm').textContent=m;$('fc').value='';fstep(2);sendCode();$('fc').focus()}
 function tryF2(){const a=$('fp1').value,b=$('fp2').value;if(a.length<6)return bad('ferr','Пароль должен быть не короче 6 символов.');if(a!==b)return bad('ferr','Пароли не совпадают.');const u=findUser(fMail);if(u)u.pass=a;$('fp1').value=$('fp2').value='';setMode('login');msg('lerr','Пароль изменён. Теперь можно войти.',true)}
 [['lu',tryLogin],['lp',tryLogin],['ru',tryReg],['re',tryReg],['rp',tryReg],['fe',tryF1],['fp1',tryF2],['fp2',tryF2],['fc',tryFC]].forEach(([id,f])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')f()}));
 $('rp').addEventListener('input',strength);
@@ -711,6 +727,7 @@ o.classList.add('on');document.body.style.overflow='hidden';
 o.focus();
 })();
 T.push(['Мы отправим 6-значный код на эту почту.','Ми надішлемо 6-значний код на цю пошту.','We will send a 6-digit code to this email.','Wyślemy 6-cyfrowy kod na ten e-mail.','Wir senden einen 6-stelligen Code an diese E-Mail.'],['Введите 6-значный код из письма. Почта:','Введіть 6-значний код з листа. Пошта:','Enter the 6-digit code from the email. Email:','Wpisz 6-cyfrowy kod z wiadomości. E-mail:','Gib den 6-stelligen Code aus der E-Mail ein. E-Mail:'],['Код из письма','Код з листа','Code from the email','Kod z wiadomości','Code aus der E-Mail'],['Подтвердить','Підтвердити','Confirm','Potwierdź','Bestätigen'],['Демо: письмо не отправляется, код для входа:','Демо: лист не надсилається, код:','Demo: no email is sent, code:','Demo: e-mail nie jest wysyłany, kod:','Demo: keine E-Mail wird gesendet, Code:']);
+T.push(['Войдите в аккаунт, чтобы написать в поддержку.','Увійдіть в акаунт, щоб написати в підтримку.','Log in to message support.','Zaloguj się, aby napisać do wsparcia.','Melde dich an, um dem Support zu schreiben.']);
 const M=new Map(T.map(r=>[r[0],r])),FL=['ru','uk','en','pl','de'];let L=0;
 function tr(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){
   if(n._o===undefined){if(L===0)continue;const t=n.nodeValue.trim();if(!M.has(t))continue;n._o=n.nodeValue}
@@ -765,9 +782,11 @@ const INBOX='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const empty=t=>'<div class="mempty">'+INBOX+'<div>'+t+'</div></div>';
 const bub=(m,self)=>'<div class="bub '+(m.w===self?'me':'ot')+'">'+esc(m.t)+'<small>'+tm(m.ts)+'</small></div>';
 function fill(el,html){const atEnd=el.scrollHeight-el.scrollTop-el.clientHeight<60;const first=!el.innerHTML;el.innerHTML=html;if(atEnd||first)el.scrollTop=el.scrollHeight}
-function renderUser(){const t=mine(),o=$('sup').classList.contains('open');
+const canChat=()=>!!user&&user.name!=='Гость';
+function renderUser(){const can=canChat(),t=can?mine():null,o=$('sup').classList.contains('open');
+ $('smsg').disabled=$('ssend').disabled=!can;$('smsg').closest('.mcomp').classList.toggle('lock',!can);
  if(t&&o&&t.uu){t.uu=0;save()}
- fill($('sthread'),t&&t.m.length?t.m.map(m=>bub(m,'u')).join(''):empty('Напишите первое сообщение.'));
+ fill($('sthread'),!can?'<div class="mempty">'+INBOX+'<div>Войдите в аккаунт, чтобы написать в поддержку.</div><button class="cta" type="button" data-lg="1">Войти</button></div>':(t&&t.m.length?t.m.map(m=>bub(m,'u')).join(''):empty('Напишите первое сообщение.')));
  $('sbadge').textContent=t&&t.uu?t.uu:''}
 function renderAdmin(){if(!user||!user.admin)return;
  const L=TK.filter(t=>t.m&&t.m.length).sort((a,b)=>b.m[b.m.length-1].ts-a.m[a.m.length-1].ts);
@@ -782,7 +801,7 @@ function renderAdmin(){if(!user||!user.admin)return;
  fill($('tkThread'),ot?ot.m.map(m=>bub(m,'a')).join(''):empty('Выберите чат слева.'));
  $('tkMsg').disabled=$('tkSend').disabled=!ot}
 function render(){renderUser();renderAdmin()}
-window.__sup=function(text){text=String(text).trim();if(!text)return;load();let t=mine();
+window.__sup=function(text){text=String(text).trim();if(!text||!canChat())return;load();let t=mine();
  if(!t){t={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),k:key(),n:nm(),m:[],ua:0,uu:0};TK.push(t)}
  t.n=nm();t.m.push({w:'u',t:text.slice(0,1000),ts:Date.now()});t.ua=(t.ua||0)+1;save();render()};
 function adminSend(){const i=$('tkMsg'),x=i.value.trim();if(!x)return;load();const t=TK.find(z=>z.id===openId);if(!t)return;
@@ -794,6 +813,8 @@ $('sbtn').addEventListener('click',()=>{renderUser();setTimeout(()=>{if($('sup')
 addEventListener('storage',e=>{if(e.key===K){load();render()}});
 const _l=login;login=function(u){_l(u);$('adminSup').style.display=u.admin?'':'none';load();render()};
 const _s=show;show=function(n){_s(n);if(n==='cabinet')render()};
+$('sthread').addEventListener('click',e=>{if(!e.target.closest('[data-lg]'))return;$('sup').classList.remove('open');$('sbtn').setAttribute('aria-expanded',false);setMode('login');go('login')});
+const _rh=renderHead;renderHead=function(){_rh();renderUser()};
 load();renderUser();
 })();
 </script>
