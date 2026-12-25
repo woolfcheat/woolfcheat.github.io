@@ -813,12 +813,18 @@ function tryLogin(){
 const $=id=>document.getElementById(id);
 const users={};
 // Встроенная демо-учётная запись администратора.
-users.admin={name:'admin',email:'admin@woolf.local',pass:'5555',uid:admin,bal:10000,sl:[],created:Date.now(),last:Date.now(),logins:0,blocked:false,admin:true};
+users.admin={name:'admin',email:'admin@woolf.local',pass:'5555',uid:20000,bal:10000,sl:[],created:Date.now(),last:Date.now(),logins:0,blocked:false,admin:true};
 function stGet(){try{return JSON.parse(localStorage.getItem('woolf_stats')||'{}')||{}}catch(e){return{}}}
 function stAdd(k){try{const s=stGet(),d=new Date().toISOString().slice(0,10);s[k]=(s[k]||0)+1;if(k==='v'){s.days=s.days||{};s.days[d]=(s.days[d]||0)+1;const n={};Object.keys(s.days).sort().slice(-30).forEach(x=>n[x]=s.days[x]);s.days=n}localStorage.setItem('woolf_stats',JSON.stringify(s))}catch(e){}}
 let nextUid=20001,fMail='',fCode='',fExp=0,fTry=0,fTimer=0;
-function saveUsers(){try{const o={};for(const k in users)if(!users[k].admin)o[k]=users[k];localStorage.setItem('woolf_users',JSON.stringify(o))}catch(e){}}
+// Неудаляемый архив аккаунтов, у которых когда-либо была подписка.
+// Архив отделён от текущих пользователей: снятие подписки или удаление аккаунта его не очищает.
+const SUBSCRIBED_ACCOUNTS_KEY='woolf_subscribed_accounts_archive_v1';
+function readSubscribedArchive(){try{const v=JSON.parse(localStorage.getItem(SUBSCRIBED_ACCOUNTS_KEY)||'{}');return v&&typeof v==='object'?v:{}}catch(e){return {}}}
+function archiveSubscribedAccounts(source){try{const archive=readSubscribedArchive(),list=source||users;for(const k in list){const u=list[k];if(!u||u.admin||!Array.isArray(u.sl)||!u.sl.length)continue;const uid=String(u.uid||k),old=archive[uid]||{};archive[uid]={uid:u.uid||old.uid||uid,name:u.name||old.name||k,email:u.email||old.email||'',firstSubscribedAt:old.firstSubscribedAt||Date.now(),lastSeenAt:Date.now(),products:[...new Set([...(old.products||[]),...u.sl.filter(x=>x&&x.p).map(x=>x.p)])]};}localStorage.setItem(SUBSCRIBED_ACCOUNTS_KEY,JSON.stringify(archive));return true}catch(e){return false}}
+function saveUsers(){try{const o={};for(const k in users)if(!users[k].admin)o[k]=users[k];localStorage.setItem('woolf_users',JSON.stringify(o));archiveSubscribedAccounts(o)}catch(e){}}
 try{const r=JSON.parse(localStorage.getItem('woolf_users')||'{}');for(const k in r)if(r[k]&&r[k].name&&!users[k]){users[k]=r[k];delete users[k].admin;nextUid=Math.max(nextUid,(+r[k].uid||0)+1)}}catch(e){}
+archiveSubscribedAccounts();
 // Счётчик регистраций хранится отдельно от списка пользователей и не уменьшается при удалении аккаунтов.
 const ACCOUNT_COUNT_KEY='woolf_total_accounts';
 function getAccountCount(){try{const saved=Number(localStorage.getItem(ACCOUNT_COUNT_KEY));if(Number.isFinite(saved)&&saved>=1)return Math.floor(saved);const initial=Math.max(1,Object.keys(users).length);localStorage.setItem(ACCOUNT_COUNT_KEY,String(initial));return initial}catch(e){return Math.max(1,Object.keys(users).length)}}
@@ -862,14 +868,41 @@ function setMode(m){$('lc').dataset.m=m;['lerr','rerr','ferr'].forEach(i=>msg(i,
 function strength(){const p=$('rp').value;const n=[p.length>=6,p.length>=10,/[a-z]/.test(p)&&/[A-Z]/.test(p),/\d/.test(p)&&/[^A-Za-z0-9]/.test(p)].filter(Boolean).length;document.querySelectorAll('#str i').forEach((b,i)=>b.classList.toggle('on',i<n))}
 function tryReg(){const n=$('ru').value.trim(),m=$('re').value.trim(),p=$('rp').value;
   if(!/^[A-Za-z0-9_]{3,20}$/.test(n))return bad('rerr','Логин: 3–20 символов, только A-Z, цифры и _.');
-  if(!/^\S+@\S+\.\S+$/.test(m))return bad('rerr','Введите корректный email.');
+  if(!/^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i.test(m))return bad('rerr','Введите корректный email.');
+  // Разрешаем адреса только на распространённых почтовых сервисах.
+  // Проверка домена не доказывает, что конкретный почтовый ящик существует.
+  const emailDomain=m.toLowerCase().split('@').pop();
+  const allowedEmailDomains=new Set([
+    'gmail.com','googlemail.com',
+    'mail.ru','bk.ru','inbox.ru','list.ru','internet.ru',
+    'yandex.ru','ya.ru','yandex.com',
+    'outlook.com','hotmail.com','live.com',
+    'icloud.com','me.com','yahoo.com'
+  ]);
+  if(!allowedEmailDomains.has(emailDomain))return bad('rerr','Используйте почту Gmail, Mail.ru, BK.ru, Yandex, Outlook, iCloud или Yahoo.');
   if(p.length<6)return bad('rerr','Пароль должен быть не короче 6 символов.');
   const nk=n.toLocaleLowerCase(),ek=m.toLocaleLowerCase();
-  const nameTaken=Object.values(users).some(u=>u&&String(u.name||'').trim().toLocaleLowerCase()===nk);
-  const emailTaken=Object.values(users).some(u=>u&&String(u.email||'').trim().toLocaleLowerCase()===ek);
-  if(nameTaken)return bad('rerr','Этот логин уже занят. Попробуйте другой.');
-  if(emailTaken)return bad('rerr','Этот email уже используется. Проверьте адрес или войдите в аккаунт.');
-  const a={name:n,email:m,pass:p,uid:nextUid++,bal:0,sl:[],created:Date.now(),last:Date.now(),logins:0,blocked:false};users[n]=a;saveUsers();addAccountCount();msg('rerr','');hero();enter(a)}
+  const existingName=Object.values(users).find(u=>u&&String(u.name||'').trim().toLocaleLowerCase()===nk);
+  const existingEmail=Object.values(users).find(u=>u&&String(u.email||'').trim().toLocaleLowerCase()===ek);
+  // Повторная отправка формы с теми же данными после уже успешного создания
+  // аккаунта считается продолжением регистрации: сразу авторизуем сохранённую запись.
+  if(existingName){
+    if(String(existingName.email||'').trim().toLocaleLowerCase()===ek && existingName.pass===p && !existingName.blocked){
+      msg('rerr','');enter(existingName);history.replaceState(null,'','#cabinet');return;
+    }
+    return bad('rerr','Этот логин уже занят. Попробуйте другой.');
+  }
+  if(existingEmail)return bad('rerr','Этот email уже используется. Проверьте адрес или войдите в аккаунт.');
+  const a={name:n,email:m,pass:p,uid:nextUid++,bal:0,sl:[],created:Date.now(),last:Date.now(),logins:0,blocked:false};
+  users[n]=a;
+  saveUsers();
+  addAccountCount();
+  msg('rerr','');
+  hero();
+  enter(a);
+  // enter() устанавливает сессию и открывает кабинет; фиксируем маршрут после входа.
+  history.replaceState(null,'','#cabinet');
+}
 function tryF1(){const m=$('fe').value.trim();if(!/^\S+@\S+\.\S+$/.test(m))return bad('ferr','Введите корректный email.');fMail=m;msg('ferr','');$('fm').textContent=m;$('fcm').textContent=m;$('fc').value='';fstep(2);sendCode();$('fc').focus()}
 function tryF2(){const a=$('fp1').value,b=$('fp2').value;if(a.length<6)return bad('ferr','Пароль должен быть не короче 6 символов.');if(a!==b)return bad('ferr','Пароли не совпадают.');const u=findUser(fMail);if(u){u.pass=a;saveUsers()}$('fp1').value=$('fp2').value='';setMode('login');msg('lerr','Пароль изменён. Теперь можно войти.',true)}
 [['lu',tryLogin],['lp',tryLogin],['ru',tryReg],['re',tryReg],['rp',tryReg],['fe',tryF1],['fp1',tryF2],['fp2',tryF2],['fc',tryFC]].forEach(([id,f])=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')f()}));
@@ -1122,7 +1155,7 @@ load();renderUser();
 const SUBS_BACKUP_KEY='woolf_subscriptions_backup_v1';
 function readSubsBackup(){try{return JSON.parse(localStorage.getItem(SUBS_BACKUP_KEY)||'{}')||{}}catch(e){return {}}}
 function mergeSubs(a,b){const out=new Map();[...(Array.isArray(a)?a:[]),...(Array.isArray(b)?b:[])].forEach(x=>{if(!x||!x.p)return;const old=out.get(x.p);if(!old||Number(x.e||0)>Number(old.e||0)){out.set(x.p,{...x})}else if(old){old.t=Math.max(Number(old.t||0),Number(x.t||0));if(x.fz&&!old.fz)old.fz=x.fz;if(x.uf)old.uf=Math.max(Number(old.uf||0),Number(x.uf||0));if(x.uf===undefined&&old.uf===undefined)delete old.uf;}});return [...out.values()].filter(x=>x.fz||Number(x.e||0)>Date.now())}
-function persist(){try{if(!user){localStorage.removeItem('woolf_session')}else{const uid=String(user.uid),backup=readSubsBackup();user.sl=mergeSubs(backup[uid],user.sl||[]);backup[uid]=user.sl;localStorage.setItem(SUBS_BACKUP_KEY,JSON.stringify(backup));localStorage.setItem('woolf_session',JSON.stringify({name:user.name,role:user.role,uid:user.uid,bal:user.bal,admin:user.admin,sl:user.sl||[],fr:user.fr||{}}));if(user.admin)localStorage.setItem('woolf_admin',JSON.stringify({bal:user.bal,sl:user.sl||[],fr:user.fr||{}}));const r=user.admin?null:users[user.name];if(r){r.bal=user.bal;r.sl=user.sl||[];r.fr=user.fr||{};saveUsers()}}}catch(e){}try{if(window.__hero)window.__hero()}catch(e){}}
+function persist(){try{if(!user){localStorage.removeItem('woolf_session')}else{const uid=String(user.uid),backup=readSubsBackup();user.sl=mergeSubs(backup[uid],user.sl||[]);backup[uid]=user.sl;localStorage.setItem(SUBS_BACKUP_KEY,JSON.stringify(backup));if(!user.admin&&user.sl.length){const snap={};snap[user.name]={uid:user.uid,name:user.name,email:(users[user.name]||{}).email||'',sl:user.sl};archiveSubscribedAccounts(snap)}localStorage.setItem('woolf_session',JSON.stringify({name:user.name,role:user.role,uid:user.uid,bal:user.bal,admin:user.admin,sl:user.sl||[],fr:user.fr||{}}));if(user.admin)localStorage.setItem('woolf_admin',JSON.stringify({bal:user.bal,sl:user.sl||[],fr:user.fr||{}}));const r=user.admin?null:users[user.name];if(r){r.bal=user.bal;r.sl=user.sl||[];r.fr=user.fr||{};saveUsers()}}}catch(e){}try{if(window.__hero)window.__hero()}catch(e){}}
 let restoring=false;
 {const _lp=login;login=function(u){_lp(u);persist();if(!restoring&&u.name==='Гость')stAdd('g')}}
 addEventListener('storage',e=>{if(e.key!=='woolf_users'||!user||user.admin)return;try{const r=JSON.parse(e.newValue||'{}')[user.name];if(!r||r.blocked){user=null;persist();renderHead();setMode('login');go('login');msg('lerr','Аккаунт заблокирован или удалён.')}}catch(x){}});
