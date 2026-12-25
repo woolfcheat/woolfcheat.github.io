@@ -813,7 +813,7 @@ function tryLogin(){
 const $=id=>document.getElementById(id);
 const users={};
 // Встроенная демо-учётная запись администратора.
-users.admin={name:'admin',email:'admin@woolf.local',pass:'5555',uid:20000,bal:10000,sl:[],created:Date.now(),last:Date.now(),logins:0,blocked:false,admin:true};
+users.admin={name:'admin',email:'admin@woolf.local',pass:'5555',uid:admin,bal:10000,sl:[],created:Date.now(),last:Date.now(),logins:0,blocked:false,admin:true};
 function stGet(){try{return JSON.parse(localStorage.getItem('woolf_stats')||'{}')||{}}catch(e){return{}}}
 function stAdd(k){try{const s=stGet(),d=new Date().toISOString().slice(0,10);s[k]=(s[k]||0)+1;if(k==='v'){s.days=s.days||{};s.days[d]=(s.days[d]||0)+1;const n={};Object.keys(s.days).sort().slice(-30).forEach(x=>n[x]=s.days[x]);s.days=n}localStorage.setItem('woolf_stats',JSON.stringify(s))}catch(e){}}
 let nextUid=20001,fMail='',fCode='',fExp=0,fTry=0,fTimer=0;
